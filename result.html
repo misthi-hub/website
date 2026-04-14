@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Your AI Itinerary – TripSathi</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    .result-wrap {
+      padding-top: 90px;
+      padding-bottom: 80px;
+      min-height: 100vh;
+    }
+
+    .result-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 48px;
+    }
+
+    /* Header Band */
+    .result-header {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 36px 40px;
+      margin-bottom: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .result-header::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-green), var(--accent-violet));
+    }
+
+    .result-header-left { display: flex; align-items: center; gap: 20px; }
+
+    .res-emoji-bg {
+      width: 72px; height: 72px;
+      background: linear-gradient(135deg, rgba(0,212,255,0.12), rgba(0,255,179,0.08));
+      border: 1px solid var(--border-glow);
+      border-radius: var(--radius-lg);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.2rem;
+    }
+
+    .res-dest-name {
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 3vw, 2.2rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .res-meta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+
+    .res-meta-chip {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .result-header-right { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    /* Steps */
+    .result-steps { margin-bottom: 36px; }
+
+    /* Main Grid */
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 28px;
+      align-items: start;
+    }
+
+    /* ── Itinerary ── */
+    .itin-section {}
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .section-head h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    #itinerary-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Day Card */
+    .day-card {
+      border-radius: var(--radius-lg);
+    }
+
+    .day-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .day-num {
+      font-family: var(--font-display);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent-cyan);
+      background: rgba(0,212,255,0.1);
+      padding: 4px 12px;
+      border-radius: 50px;
+      border: 1px solid rgba(0,212,255,0.2);
+    }
+
+    .day-weather {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .day-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      letter-spacing: -0.01em;
+    }
+
+    .day-hotel {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      background: rgba(0,212,255,0.04);
+      border-radius: var(--radius-sm);
+      padding: 7px 12px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .day-activities { display: flex; flex-direction: column; gap: 10px; }
+
+    .activity-item {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .act-time {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      white-space: nowrap;
+      padding-top: 2px;
+      width: 60px;
+      flex-shrink: 0;
+      font-family: var(--font-display);
+    }
+
+    .act-info { flex: 1; }
+    .act-name { font-size: 0.9rem; font-weight: 500; color: var(--text-primary); }
+    .act-meta { font-size: 0.77rem; color: var(--text-muted); margin-top: 2px; }
+
+    .day-budget-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* ── Sidebar ── */
+    .sidebar { display: flex; flex-direction: column; gap: 24px; }
+
+    .sidebar-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      position: relative;
+    }
+
+    .sidebar-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+    }
+
+    .sidebar-title {
+      font-family: var(--font-display);
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Budget items */
+    .budget-item { margin-bottom: 18px; }
+    .budget-item:last-child { margin-bottom: 0; }
+
+    .budget-item-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .budget-icon {
+      width: 32px; height: 32px;
+      background: rgba(0,212,255,0.08);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+
+    .budget-label { font-size: 0.85rem; font-weight: 500; flex: 1; }
+    .budget-pct   { font-size: 0.72rem; color: var(--text-muted); }
+    .budget-amount { font-family: var(--font-display); font-weight: 700; font-size: 0.9rem; color: var(--text-primary); }
+
+    .budget-bar-track {
+      height: 4px;
+      background: rgba(0,212,255,0.1);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .budget-bar-fill {
+      height: 100%;
+      border-radius: 2px;
+      transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .budget-total {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+    }
+
+    .budget-total .total-val {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-green));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* AI Suggestions */
+    .suggestion-card {
+      background: rgba(0,212,255,0.04);
+      border: 1px solid rgba(0,212,255,0.15);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      margin-bottom: 12px;
+      transition: var(--transition);
+    }
+
+    .suggestion-card:last-child { margin-bottom: 0; }
+
+    .suggestion-card:hover {
+      border-color: var(--border-glow);
+      background: rgba(0,212,255,0.08);
+    }
+
+    .suggestion-icon {
+      width: 28px; height: 28px;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-green));
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem;
+      color: var(--bg-void);
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .suggestion-body { flex: 1; }
+    .suggestion-text { font-size: 0.83rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 10px; }
+    .suggestion-actions { display: flex; gap: 8px; }
+
+    .suggestion-accepted {
+      font-size: 0.82rem;
+      color: var(--accent-green);
+      font-weight: 500;
+      padding: 4px 0;
+    }
+
+    /* AI Status Panel */
+    .ai-status-panel {
+      background: linear-gradient(135deg, rgba(0,212,255,0.05), rgba(0,255,179,0.03));
+      border: 1px solid rgba(0,212,255,0.2);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .ai-status-icon {
+      width: 44px; height: 44px;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-green));
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+      color: var(--bg-void);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .ai-status-label {
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .ai-status-desc {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      line-height: 1.5;
+    }
+
+    /* Edit mode */
+    .edit-mode .day-card {
+      border-color: rgba(0,212,255,0.3);
+    }
+
+    /* Share panel */
+    .share-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .share-row .btn { flex: 1; justify-content: center; font-size: 0.82rem; }
+
+    @media (max-width: 1024px) {
+      .result-grid { grid-template-columns: 1fr; }
+      .result-container { padding: 0 24px; }
+      .result-header { padding: 24px; }
+    }
+
+    @media (max-width: 768px) {
+      .result-container { padding: 0 16px; }
+      .result-header-right { width: 100%; }
+      .result-header-right .btn { flex: 1; justify-content: center; }
+    }
+  </style>
+</head>
+<body data-page="result" class="grid-bg">
+
+  <nav class="nav">
+    <div class="nav-logo">
+      <a href="index.html" style="display:flex;align-items:center;gap:10px">
+        <div class="logo-icon">⟡</div>
+        <span class="logo-text">TripSathi<span class="logo-dot">.</span></span>
+      </a>
+    </div>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="form.html">New Trip</a></li>
+    </ul>
+  </nav>
+
+  <div class="result-wrap">
+    <div class="result-container" id="result-container">
+
+      <!-- Progress Steps -->
+      <div class="result-steps">
+        <div class="steps-bar" style="justify-content:flex-start;gap:40px">
+          <div class="step-item done">
+            <div class="step-num">✓</div>
+            <div class="step-label">Trip Details</div>
+          </div>
+          <div class="step-item done">
+            <div class="step-num">✓</div>
+            <div class="step-label">AI Chat</div>
+          </div>
+          <div class="step-item active">
+            <div class="step-num">3</div>
+            <div class="step-label">Your Plan</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Header -->
+      <div class="result-header fade-up">
+        <div class="result-header-left">
+          <div class="res-emoji-bg"><span id="res-emoji">🏔️</span></div>
+          <div>
+            <div class="section-eyebrow" style="margin-bottom:4px">AI-Generated Itinerary</div>
+            <div class="res-dest-name"><span id="res-dest">Manali</span></div>
+            <div class="res-meta">
+              <div class="res-meta-chip">📅 <span id="res-days">4 Days</span></div>
+              <div class="res-meta-chip">✨ <span id="res-style">Adventure</span></div>
+              <div class="res-meta-chip">💰 <span id="res-budget">₹18,000</span></div>
+              <div class="badge badge-green">Optimized by AI</div>
+            </div>
+          </div>
+        </div>
+        <div class="result-header-right">
+          <button class="btn btn-outline" id="edit-btn" onclick="toggleEditMode()">✏️ Edit Plan</button>
+          <button class="btn btn-ghost" onclick="window.print()">🖨️ Print</button>
+          <a href="form.html" class="btn btn-primary">+ New Trip</a>
+        </div>
+      </div>
+
+      <!-- AI Status -->
+      <div class="ai-status-panel fade-up" style="margin-bottom:32px;">
+        <div class="ai-status-icon">⟡</div>
+        <div>
+          <div class="ai-status-label">AI Agent is monitoring your trip <span class="badge badge-green" style="margin-left:6px">Live</span></div>
+          <div class="ai-status-desc">TripSathi AI is actively tracking weather, pricing, and local events for your trip. You'll receive real-time suggestions and automatic itinerary adjustments below.</div>
+        </div>
+      </div>
+
+      <!-- Main Grid -->
+      <div class="result-grid">
+
+        <!-- Itinerary -->
+        <div class="itin-section">
+          <div class="section-head">
+            <h2>📅 Day-wise Itinerary</h2>
+            <span class="badge badge-cyan">AI Optimized</span>
+          </div>
+          <div id="itinerary-grid">
+            <!-- Filled by JS -->
+            <div class="card" style="height:200px;display:flex;align-items:center;justify-content:center">
+              <div style="text-align:center;color:var(--text-muted)">
+                <div style="font-size:1.5rem;margin-bottom:8px">⟡</div>
+                <div>Loading your AI itinerary...</div>
+                <div class="loading-bar" style="width:200px;margin:12px auto 0;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+
+          <!-- Budget Breakdown -->
+          <div class="sidebar-card fade-up">
+            <div class="sidebar-title">💰 Budget Breakdown</div>
+            <div id="budget-breakdown">
+              <!-- Filled by JS -->
+            </div>
+            <div class="budget-total">
+              <span style="color:var(--text-muted)">Total Estimated</span>
+              <span class="total-val" id="total-val">₹18,000</span>
+            </div>
+          </div>
+
+          <!-- AI Suggestions -->
+          <div class="sidebar-card fade-up" style="transition-delay:0.1s">
+            <div class="sidebar-title">
+              <span>⟡</span> AI Suggestions
+              <span class="badge badge-cyan" style="margin-left:auto">3 New</span>
+            </div>
+            <div id="ai-suggestions">
+              <!-- Filled by JS -->
+            </div>
+          </div>
+
+          <!-- Share -->
+          <div class="sidebar-card fade-up" style="transition-delay:0.2s">
+            <div class="sidebar-title">📤 Share & Export</div>
+            <div class="share-row">
+              <button class="btn btn-outline btn-sm" onclick="showToast('Link Copied!','Your itinerary link has been copied.','🔗')">🔗 Copy Link</button>
+              <button class="btn btn-ghost btn-sm" onclick="showToast('Downloaded!','PDF saved to your device.','📄')">📄 Export PDF</button>
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="showToast('Shared!','Your trip shared to WhatsApp.','💬')" style="width:100%;margin-top:10px;justify-content:center">💬 Share to WhatsApp</button>
+          </div>
+
+          <!-- Plan Again -->
+          <div class="sidebar-card fade-up" style="transition-delay:0.3s;text-align:center;padding:28px">
+            <div style="font-size:2rem;margin-bottom:12px">✈️</div>
+            <div style="font-family:var(--font-display);font-weight:700;margin-bottom:8px">Planning another trip?</div>
+            <div style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:16px">Your AI companion is ready for your next adventure.</div>
+            <a href="form.html" class="btn btn-primary" style="width:100%;justify-content:center">Start New Trip</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="nav-logo" style="margin-bottom:0">
+          <div class="logo-icon">⟡</div>
+          <span class="logo-text">TripSathi<span class="logo-dot">.</span></span>
+        </div>
+        <p>Your autonomous AI travel companion for 2030.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="form.html">Plan a Trip</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#">About</a></li>
+          <li><a href="#">Privacy</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <ul>
+          <li><a href="#">Help Center</a></li>
+          <li><a href="#">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2030 TripSathi AI. All rights reserved.</span>
+      <span>Made with ⟡ for smarter travel</span>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script>
+    // Expose showToast globally for inline onclick handlers
+    window.showToast = showToast;
+    window.toggleEditMode = toggleEditMode;
+    window.acceptSuggestion = acceptSuggestion;
+    window.dismissSuggestion = dismissSuggestion;
+
+    // Update total budget display after render
+    setTimeout(() => {
+      const plan = TripSathi.plan;
+      if (plan) {
+        const tv = document.getElementById('total-val');
+        if (tv) tv.textContent = '₹' + Number(plan.totalBudget).toLocaleString('en-IN');
+      }
+    }, 600);
+  </script>
+</body>
+</html>

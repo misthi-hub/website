@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Plan Your Trip – TripSathi</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    .page-wrap {
+      min-height: 100vh;
+      padding-top: 100px;
+      padding-bottom: 80px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .form-orb-1 {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(0,212,255,0.07) 0%, transparent 70%);
+      top: 0; right: -100px;
+    }
+
+    .form-orb-2 {
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(0,255,179,0.06) 0%, transparent 70%);
+      bottom: 0; left: -100px;
+    }
+
+    .form-container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 0 24px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .form-header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    .form-header .section-eyebrow { justify-content: center; }
+    .form-header h1 {
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 12px;
+    }
+
+    .form-header p {
+      font-size: 1rem;
+      color: var(--text-secondary);
+    }
+
+    /* Steps indicator */
+    .form-steps {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 40px;
+    }
+
+    .form-steps .steps-bar {
+      gap: 48px;
+    }
+
+    /* Main Form Card */
+    .form-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 44px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .form-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-green));
+    }
+
+    /* Destination preview */
+    .dest-preview {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: rgba(0,212,255,0.06);
+      border: 1px solid rgba(0,212,255,0.15);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .dest-preview.visible { display: flex; }
+    .dest-emoji { font-size: 1.4rem; }
+
+    /* Form Section Dividers */
+    .form-section-label {
+      font-family: var(--font-display);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin: 32px 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .form-section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border-subtle);
+    }
+
+    /* Two-column grid */
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    /* Style chips */
+    .style-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .style-option {
+      background: rgba(0,212,255,0.04);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .style-option:hover {
+      border-color: var(--border-glow);
+      background: rgba(0,212,255,0.08);
+    }
+
+    .style-option.selected {
+      border-color: var(--accent-cyan);
+      background: rgba(0,212,255,0.12);
+      box-shadow: 0 0 0 2px rgba(0,212,255,0.15);
+    }
+
+    .style-icon {
+      width: 40px; height: 40px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem;
+      background: var(--bg-surface);
+      flex-shrink: 0;
+    }
+
+    .style-text .style-name {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--text-primary);
+    }
+
+    .style-text .style-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .style-check {
+      margin-left: auto;
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-subtle);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.7rem;
+      transition: var(--transition);
+      flex-shrink: 0;
+    }
+
+    .style-option.selected .style-check {
+      background: var(--accent-cyan);
+      border-color: var(--accent-cyan);
+      color: var(--bg-void);
+    }
+
+    /* Interest chips */
+    .interests-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Budget display */
+    .budget-display {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .budget-display .budget-val {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-green));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .budget-tags {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .budget-tag {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      padding: 3px 10px;
+      background: rgba(0,212,255,0.05);
+      border: 1px solid var(--border-subtle);
+      border-radius: 50px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .budget-tag:hover {
+      border-color: var(--border-glow);
+      color: var(--accent-cyan);
+    }
+
+    /* Submit */
+    .form-submit {
+      margin-top: 40px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .form-submit .btn { flex: 1; justify-content: center; font-size: 1rem; }
+
+    .submit-note {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* AI hint */
+    .ai-hint {
+      background: rgba(0,212,255,0.05);
+      border: 1px solid rgba(0,212,255,0.12);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-top: 24px;
+    }
+
+    .ai-hint-icon {
+      font-size: 1.3rem;
+      animation: spin 6s linear infinite;
+    }
+
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    @media (max-width: 768px) {
+      .form-card { padding: 28px 20px; }
+      .form-row { grid-template-columns: 1fr; }
+      .style-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body data-page="form" class="grid-bg">
+
+  <nav class="nav">
+    <div class="nav-logo">
+      <a href="index.html" style="display:flex;align-items:center;gap:10px">
+        <div class="logo-icon">⟡</div>
+        <span class="logo-text">TripSathi<span class="logo-dot">.</span></span>
+      </a>
+    </div>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="form.html" style="color:var(--accent-cyan)">Plan Trip</a></li>
+    </ul>
+  </nav>
+
+  <div class="page-wrap">
+    <div class="orb form-orb-1"></div>
+    <div class="orb form-orb-2"></div>
+
+    <div class="form-container">
+      <!-- Header -->
+      <div class="form-header fade-up">
+        <div class="section-eyebrow">Step 1 of 2</div>
+        <h1>Tell us your<br><span class="gradient-text">dream trip</span></h1>
+        <p>Fill in the details and let our AI build the perfect itinerary for you.</p>
+      </div>
+
+      <!-- Progress Steps -->
+      <div class="form-steps">
+        <div class="steps-bar">
+          <div class="step-item active">
+            <div class="step-num">1</div>
+            <div class="step-label">Trip Details</div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">2</div>
+            <div class="step-label">AI Chat</div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">3</div>
+            <div class="step-label">Your Plan</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form Card -->
+      <div class="form-card fade-up">
+        <form id="plan-form">
+
+          <!-- Destination -->
+          <div class="form-section-label">📍 Destination</div>
+          <div class="form-group">
+            <label class="form-label" for="destination">Where do you want to go?</label>
+            <input
+              type="text"
+              id="destination"
+              class="form-input"
+              placeholder="e.g. Manali, Goa, Rajasthan, Kerala, Leh Ladakh"
+              required
+              autocomplete="off"
+            />
+            <div class="dest-preview" id="dest-preview">
+              <span class="dest-emoji" id="dest-emoji">🏔️</span>
+              <div>
+                <div id="dest-name" style="font-weight:600;color:var(--text-primary)">Manali</div>
+                <div id="dest-tagline" style="font-size:0.78rem;color:var(--text-muted)">Valley of Gods · Himachal Pradesh</div>
+              </div>
+              <span class="badge badge-cyan" style="margin-left:auto">Supported ✓</span>
+            </div>
+          </div>
+
+          <!-- Days & Travelers -->
+          <div class="form-section-label">📅 Duration & Group</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="days">Number of Days</label>
+              <select id="days" class="form-select">
+                <option value="2">2 Days – Weekend</option>
+                <option value="3">3 Days – Short Trip</option>
+                <option value="4" selected>4 Days – Ideal</option>
+                <option value="5">5 Days – Extended</option>
+                <option value="7">7 Days – Full Week</option>
+                <option value="10">10 Days – Deep Dive</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="travelers">Travelers</label>
+              <select id="travelers" class="form-select">
+                <option value="1">Solo (1 person)</option>
+                <option value="2" selected>Couple (2 people)</option>
+                <option value="3">Small Group (3–4)</option>
+                <option value="6">Group (5+)</option>
+                <option value="family">Family with Kids</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Budget -->
+          <div class="form-section-label">💰 Budget</div>
+          <div class="form-group">
+            <div class="budget-display">
+              <label class="form-label" for="budget">Total Budget (INR)</label>
+              <span class="budget-val" id="budget-display">₹15,000</span>
+            </div>
+            <input
+              type="range"
+              id="budget"
+              class="form-range"
+              min="5000"
+              max="200000"
+              step="1000"
+              value="15000"
+            />
+            <div class="range-labels">
+              <span>₹5,000</span>
+              <span>₹1,00,000</span>
+              <span>₹2,00,000</span>
+            </div>
+            <div class="budget-tags">
+              <span class="budget-tag" onclick="setBudget(8000)">₹8K Budget</span>
+              <span class="budget-tag" onclick="setBudget(15000)">₹15K Mid-range</span>
+              <span class="budget-tag" onclick="setBudget(40000)">₹40K Comfort</span>
+              <span class="budget-tag" onclick="setBudget(100000)">₹1L Luxury</span>
+            </div>
+          </div>
+
+          <!-- Travel Style -->
+          <div class="form-section-label">✨ Travel Style</div>
+          <div class="style-grid" id="style-grid">
+            <div class="style-option selected" data-value="budget" onclick="selectStyle(this)">
+              <div class="style-icon">🎒</div>
+              <div class="style-text">
+                <div class="style-name">Budget Explorer</div>
+                <div class="style-desc">Hostels, local food, street gems</div>
+              </div>
+              <div class="style-check">✓</div>
+            </div>
+            <div class="style-option" data-value="luxury" onclick="selectStyle(this)">
+              <div class="style-icon">💎</div>
+              <div class="style-text">
+                <div class="style-name">Luxury Traveler</div>
+                <div class="style-desc">5-star stays, fine dining, VIP access</div>
+              </div>
+              <div class="style-check">✓</div>
+            </div>
+            <div class="style-option" data-value="adventure" onclick="selectStyle(this)">
+              <div class="style-icon">🏄</div>
+              <div class="style-text">
+                <div class="style-name">Adrenaline Seeker</div>
+                <div class="style-desc">Trekking, rafting, extreme sports</div>
+              </div>
+              <div class="style-check">✓</div>
+            </div>
+            <div class="style-option" data-value="cultural" onclick="selectStyle(this)">
+              <div class="style-icon">🎨</div>
+              <div class="style-text">
+                <div class="style-name">Culture & Heritage</div>
+                <div class="style-desc">Museums, history, local immersion</div>
+              </div>
+              <div class="style-check">✓</div>
+            </div>
+          </div>
+
+          <!-- Interests -->
+          <div class="form-section-label">🏷️ Interests (optional)</div>
+          <div class="interests-wrap">
+            <div class="chip interest-chip active" data-value="photography">📷 Photography</div>
+            <div class="chip interest-chip" data-value="food">🍜 Food & Cuisine</div>
+            <div class="chip interest-chip" data-value="nature">🌿 Nature</div>
+            <div class="chip interest-chip" data-value="nightlife">🌙 Nightlife</div>
+            <div class="chip interest-chip" data-value="wellness">🧘 Wellness</div>
+            <div class="chip interest-chip" data-value="history">🏛️ History</div>
+            <div class="chip interest-chip" data-value="shopping">🛍️ Shopping</div>
+            <div class="chip interest-chip" data-value="wildlife">🦁 Wildlife</div>
+          </div>
+
+          <!-- AI Hint -->
+          <div class="ai-hint">
+            <span class="ai-hint-icon">⟡</span>
+            <div>After you submit, our <strong style="color:var(--accent-cyan)">Agentic AI</strong> will ask you a few smart follow-up questions to personalize your plan further.</div>
+          </div>
+
+          <!-- Submit -->
+          <div class="form-submit">
+            <button type="submit" class="btn btn-primary btn-lg">
+              Generate My Plan ✦
+            </button>
+          </div>
+          <div class="submit-note">
+            <span>⟡</span> Free to use · No account needed · Plan ready in 60 seconds
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    // Budget range live display
+    const budgetRange = document.getElementById('budget');
+    const budgetDisplay = document.getElementById('budget-display');
+
+    function updateBudgetDisplay(val) {
+      budgetDisplay.textContent = '₹' + Number(val).toLocaleString('en-IN');
+      const pct = ((val - budgetRange.min) / (budgetRange.max - budgetRange.min)) * 100;
+      budgetRange.style.setProperty('--value', pct + '%');
+    }
+
+    budgetRange.addEventListener('input', () => updateBudgetDisplay(budgetRange.value));
+    updateBudgetDisplay(budgetRange.value);
+
+    function setBudget(val) {
+      budgetRange.value = val;
+      updateBudgetDisplay(val);
+    }
+
+    // Style selection
+    function selectStyle(el) {
+      document.querySelectorAll('.style-option').forEach(o => o.classList.remove('selected'));
+      el.classList.add('selected');
+    }
+
+    // Destination preview
+    const destData = {
+      'manali':      { emoji: '🏔️', name: 'Manali', tagline: 'Valley of Gods · Himachal Pradesh' },
+      'goa':         { emoji: '🌴', name: 'Goa', tagline: 'Pearl of the Orient · Western Coast' },
+      'rajasthan':   { emoji: '🏜️', name: 'Rajasthan', tagline: 'Land of Kings · Northwest India' },
+      'kerala':      { emoji: '🌿', name: 'Kerala', tagline: "God's Own Country · Southern India" },
+      'leh ladakh':  { emoji: '⛰️', name: 'Leh Ladakh', tagline: 'Land of High Passes · Jammu & Kashmir' },
+      'leh':         { emoji: '⛰️', name: 'Leh Ladakh', tagline: 'Land of High Passes · Jammu & Kashmir' },
+    };
+
+    const destInput   = document.getElementById('destination');
+    const destPreview = document.getElementById('dest-preview');
+
+    destInput.addEventListener('input', () => {
+      const val = destInput.value.toLowerCase().trim();
+      const match = Object.keys(destData).find(k => val.includes(k));
+      if (match) {
+        const d = destData[match];
+        document.getElementById('dest-emoji').textContent    = d.emoji;
+        document.getElementById('dest-name').textContent     = d.name;
+        document.getElementById('dest-tagline').textContent  = d.tagline;
+        destPreview.classList.add('visible');
+      } else {
+        destPreview.classList.remove('visible');
+      }
+    });
+
+    // Interest chips
+    document.querySelectorAll('.interest-chip').forEach(chip => {
+      chip.addEventListener('click', () => chip.classList.toggle('active'));
+    });
+
+    // Form submit
+    document.getElementById('plan-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const style = document.querySelector('.style-option.selected')?.dataset.value || 'budget';
+      const interests = [...document.querySelectorAll('.interest-chip.active')].map(c => c.dataset.value);
+
+      const formData = {
+        destination: destInput.value || 'Manali',
+        days: document.getElementById('days').value,
+        budget: budgetRange.value,
+        travelers: document.getElementById('travelers').value,
+        style,
+        interests
+      };
+
+      sessionStorage.setItem('tripsathi_form', JSON.stringify(formData));
+      window.location.href = `plan.html`;
+    });
+  </script>
+</body>
+</html>

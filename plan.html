@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Planning Session – TripSathi</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    .plan-wrap {
+      min-height: 100vh;
+      padding-top: 90px;
+      padding-bottom: 60px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .plan-orb {
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(0,212,255,0.06) 0%, transparent 70%);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .plan-inner {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 0 24px;
+      width: 100%;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Header */
+    .plan-header {
+      margin-bottom: 32px;
+    }
+
+    .plan-header h1 {
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 8px;
+    }
+
+    .plan-meta {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .plan-meta-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      background: rgba(0,212,255,0.06);
+      border: 1px solid var(--border-subtle);
+      padding: 6px 14px;
+      border-radius: 50px;
+    }
+
+    /* Steps */
+    .plan-steps {
+      margin-bottom: 28px;
+    }
+
+    /* Chat Window */
+    .chat-window {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      box-shadow: 0 30px 60px rgba(0,0,0,0.3), var(--glow-cyan);
+      position: relative;
+    }
+
+    .chat-window::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-green), var(--accent-violet));
+    }
+
+    /* Chat Topbar */
+    .chat-topbar {
+      padding: 16px 24px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .chat-agent-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .agent-avatar {
+      width: 40px; height: 40px;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-green));
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+      color: var(--bg-void);
+      font-weight: 700;
+      position: relative;
+    }
+
+    .agent-avatar .online-dot {
+      width: 10px; height: 10px;
+      background: var(--accent-green);
+      border-radius: 50%;
+      position: absolute;
+      bottom: -2px; right: -2px;
+      border: 2px solid var(--bg-surface);
+      box-shadow: 0 0 8px var(--accent-green);
+    }
+
+    .agent-name { font-family: var(--font-display); font-weight: 700; font-size: 0.95rem; }
+    .agent-status { font-size: 0.75rem; color: var(--accent-green); }
+
+    .chat-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Chat Body */
+    #chat-container {
+      height: 440px;
+      overflow-y: auto;
+      padding: 28px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      scroll-behavior: smooth;
+    }
+
+    /* Chat Messages */
+    .chat-msg {
+      display: flex;
+      gap: 12px;
+      animation: msg-in 0.4s ease;
+    }
+
+    @keyframes msg-in {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .chat-msg.user { flex-direction: row-reverse; }
+
+    .chat-avatar {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-green));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+      color: var(--bg-void);
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .chat-bubble {
+      max-width: 75%;
+    }
+
+    .chat-sender {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chat-text {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0 var(--radius-md) var(--radius-md) var(--radius-md);
+      padding: 14px 18px;
+      font-size: 0.92rem;
+      color: var(--text-primary);
+      line-height: 1.6;
+    }
+
+    .chat-msg.user .chat-bubble { text-align: right; }
+    .user-bubble .chat-text {
+      background: linear-gradient(135deg, rgba(0,212,255,0.15), rgba(0,255,179,0.08));
+      border-color: rgba(0,212,255,0.25);
+      border-radius: var(--radius-md) 0 var(--radius-md) var(--radius-md);
+      text-align: left;
+      color: var(--text-primary);
+    }
+
+    /* Typing indicator */
+    .typing-indicator {
+      display: flex;
+      gap: 5px;
+      padding: 14px 18px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0 var(--radius-md) var(--radius-md) var(--radius-md);
+      width: fit-content;
+      align-items: center;
+    }
+
+    .typing-indicator span {
+      width: 7px; height: 7px;
+      background: var(--accent-cyan);
+      border-radius: 50%;
+      animation: typing 1.4s infinite;
+    }
+
+    .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes typing {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Options buttons */
+    .chat-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 0 24px 16px;
+      transition: var(--transition);
+    }
+
+    .chat-opt-btn {
+      border-color: var(--border-glow) !important;
+      color: var(--accent-cyan) !important;
+    }
+
+    .chat-opt-btn:hover {
+      background: rgba(0,212,255,0.12) !important;
+    }
+
+    /* Generating state */
+    .chat-generating {
+      padding: 24px;
+      border-top: 1px solid var(--border-subtle);
+      background: rgba(0,212,255,0.03);
+    }
+
+    .generating-inner {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .gen-icon {
+      width: 44px; height: 44px;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-green));
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+      color: var(--bg-void);
+      font-weight: 700;
+      flex-shrink: 0;
+      animation: gen-pulse 1.5s infinite;
+    }
+
+    @keyframes gen-pulse {
+      0%, 100% { box-shadow: 0 0 10px rgba(0,212,255,0.3); }
+      50% { box-shadow: 0 0 30px rgba(0,212,255,0.6), 0 0 60px rgba(0,212,255,0.2); }
+    }
+
+    .gen-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .gen-steps {
+      font-size: 0.82rem;
+      color: var(--accent-cyan);
+      margin-top: 8px;
+      min-height: 1.2em;
+    }
+
+    /* Capability pills */
+    .agent-capabilities {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 20px;
+    }
+
+    .cap-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      background: rgba(0,212,255,0.05);
+      border: 1px solid var(--border-subtle);
+      padding: 5px 12px;
+      border-radius: 50px;
+    }
+
+    .cap-pill .cap-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent-green);
+    }
+
+    @media (max-width: 768px) {
+      #chat-container { height: 360px; padding: 20px 16px; }
+      .chat-topbar { padding: 14px 16px; }
+      .chat-options { padding: 0 16px 14px; }
+      .chat-bubble { max-width: 85%; }
+    }
+  </style>
+</head>
+<body data-page="plan" class="grid-bg">
+
+  <nav class="nav">
+    <div class="nav-logo">
+      <a href="index.html" style="display:flex;align-items:center;gap:10px">
+        <div class="logo-icon">⟡</div>
+        <span class="logo-text">TripSathi<span class="logo-dot">.</span></span>
+      </a>
+    </div>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="form.html">← Edit Details</a></li>
+    </ul>
+  </nav>
+
+  <div class="plan-wrap">
+    <div class="orb plan-orb"></div>
+
+    <div class="plan-inner">
+      <!-- Header -->
+      <div class="plan-header fade-up">
+        <div class="section-eyebrow">Step 2 of 3 · Agentic AI</div>
+        <h1>AI is personalizing your<br><span class="gradient-text">trip to <span id="trip-dest">Manali</span></span></h1>
+        <div class="plan-meta">
+          <div class="plan-meta-item">📅 <span id="trip-days">4 Days</span></div>
+          <div class="plan-meta-item">💰 <span id="trip-budget">₹15,000</span></div>
+          <div class="plan-meta-item">⟡ Agentic AI Active</div>
+        </div>
+      </div>
+
+      <!-- Steps -->
+      <div class="plan-steps">
+        <div class="steps-bar" style="justify-content:flex-start;gap:40px">
+          <div class="step-item done">
+            <div class="step-num">✓</div>
+            <div class="step-label">Trip Details</div>
+          </div>
+          <div class="step-item active">
+            <div class="step-num">2</div>
+            <div class="step-label">AI Chat</div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">3</div>
+            <div class="step-label">Your Plan</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chat Window -->
+      <div class="chat-window fade-up">
+        <!-- Topbar -->
+        <div class="chat-topbar">
+          <div class="chat-agent-info">
+            <div class="agent-avatar">
+              ⟡
+              <div class="online-dot"></div>
+            </div>
+            <div>
+              <div class="agent-name">TripSathi AI</div>
+              <div class="agent-status">● Agentic Mode Active</div>
+            </div>
+          </div>
+          <div class="chat-controls">
+            <span class="badge badge-cyan">Real-time AI</span>
+          </div>
+        </div>
+
+        <!-- Messages -->
+        <div id="chat-container"></div>
+      </div>
+
+      <!-- Agent Capabilities -->
+      <div class="agent-capabilities fade-up" style="transition-delay:0.2s">
+        <div class="cap-pill"><div class="cap-dot"></div> Weather Integration</div>
+        <div class="cap-pill"><div class="cap-dot"></div> Budget Optimizer</div>
+        <div class="cap-pill"><div class="cap-dot"></div> Real-time Deals</div>
+        <div class="cap-pill"><div class="cap-dot"></div> Preference Learning</div>
+        <div class="cap-pill"><div class="cap-dot"></div> Route Planner</div>
+        <div class="cap-pill"><div class="cap-dot"></div> Cultural Guide</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

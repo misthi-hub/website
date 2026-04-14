@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TripSathi – Agentic AI Travel Companion 2030</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* ── Hero ── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      padding-top: 80px;
+    }
+
+    #particle-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .hero-orb-1 {
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(0,212,255,0.12) 0%, transparent 70%);
+      top: -100px; left: -200px;
+    }
+
+    .hero-orb-2 {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(0,255,179,0.08) 0%, transparent 70%);
+      bottom: -100px; right: -100px;
+    }
+
+    .hero-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 48px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      background: rgba(0,212,255,0.08);
+      border: 1px solid rgba(0,212,255,0.2);
+      border-radius: 50px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--accent-cyan);
+      margin-bottom: 28px;
+      letter-spacing: 0.04em;
+    }
+
+    .hero-title {
+      font-size: clamp(2.8rem, 5vw, 4.5rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.0;
+      margin-bottom: 24px;
+    }
+
+    .hero-title .line-1 { display: block; }
+    .hero-title .line-2 { display: block; color: var(--text-secondary); font-size: 85%; }
+
+    .hero-typewriter-wrap {
+      font-size: 1.15rem;
+      color: var(--text-secondary);
+      margin-bottom: 40px;
+      min-height: 2rem;
+    }
+
+    #hero-typewriter {
+      color: var(--accent-cyan);
+      font-weight: 500;
+    }
+
+    #hero-typewriter::after {
+      content: '|';
+      animation: blink 1s infinite;
+    }
+
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+    .hero-actions {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 48px;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 40px;
+    }
+
+    .stat-item { text-align: left; }
+    .stat-number {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-green));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    /* ── Hero Visual ── */
+    .hero-visual {
+      position: relative;
+    }
+
+    .hero-card-main {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 28px;
+      position: relative;
+      box-shadow: var(--glow-cyan), 0 40px 80px rgba(0,0,0,0.5);
+      overflow: hidden;
+    }
+
+    .hero-card-main::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent-cyan), var(--accent-green), transparent);
+    }
+
+    .hc-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .hc-dest {
+      display: flex; align-items: center; gap: 10px;
+    }
+
+    .hc-emoji { font-size: 2rem; }
+    .hc-dest-name { font-family: var(--font-display); font-weight: 700; font-size: 1.3rem; }
+    .hc-dest-sub  { font-size: 0.8rem; color: var(--text-secondary); }
+
+    .hc-map {
+      width: 100%;
+      height: 160px;
+      background: linear-gradient(135deg, #0a1628, #0e1f3d);
+      border-radius: var(--radius-md);
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .hc-map svg { width: 100%; height: 100%; opacity: 0.3; }
+
+    .hc-map-pin {
+      position: absolute;
+      width: 12px; height: 12px;
+      background: var(--accent-cyan);
+      border-radius: 50%;
+      box-shadow: 0 0 20px var(--accent-cyan);
+      animation: pin-pulse 2s infinite;
+    }
+
+    @keyframes pin-pulse {
+      0%, 100% { box-shadow: 0 0 10px var(--accent-cyan); }
+      50% { box-shadow: 0 0 30px var(--accent-cyan), 0 0 60px rgba(0,212,255,0.3); }
+    }
+
+    .hc-days {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .hc-days::-webkit-scrollbar { display: none; }
+
+    .hc-day {
+      flex: 0 0 auto;
+      background: rgba(0,212,255,0.06);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      font-size: 0.78rem;
+      text-align: center;
+      min-width: 72px;
+    }
+
+    .hc-day.active {
+      background: linear-gradient(135deg, rgba(0,212,255,0.2), rgba(0,255,179,0.1));
+      border-color: var(--accent-cyan);
+    }
+
+    .hc-day-num { font-family: var(--font-display); font-weight: 700; font-size: 1rem; }
+    .hc-day-label { color: var(--text-muted); font-size: 0.7rem; margin-top: 2px; }
+
+    .hc-ai-bubble {
+      margin-top: 20px;
+      background: rgba(0,212,255,0.06);
+      border: 1px solid rgba(0,212,255,0.15);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .hc-ai-icon {
+      width: 28px; height: 28px;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-green));
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+      color: var(--bg-void);
+    }
+
+    /* Floating badge cards */
+    .hero-badge-float {
+      position: absolute;
+      background: var(--bg-card);
+      border: 1px solid var(--border-glow);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--glow-cyan);
+      animation: float 4s ease-in-out infinite;
+      z-index: 3;
+    }
+
+    .hero-badge-float.f1 { top: -20px; right: -20px; animation-delay: 0s; }
+    .hero-badge-float.f2 { bottom: 60px; left: -30px; animation-delay: 2s; }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    /* ── Features Section ── */
+    .features-section {
+      background: var(--bg-surface);
+      padding: 100px 0;
+      border-top: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-top: 60px;
+    }
+
+    .feature-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 32px 28px;
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .feature-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-green));
+      transform: scaleX(0);
+      transition: var(--transition);
+      transform-origin: left;
+    }
+
+    .feature-card:hover { border-color: var(--border-glow); transform: translateY(-6px); box-shadow: var(--glow-cyan); }
+    .feature-card:hover::after { transform: scaleX(1); }
+
+    .feature-icon {
+      width: 52px; height: 52px;
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem;
+      margin-bottom: 20px;
+    }
+
+    .feature-icon.cyan   { background: rgba(0,212,255,0.1); border: 1px solid rgba(0,212,255,0.2); }
+    .feature-icon.green  { background: rgba(0,255,179,0.1); border: 1px solid rgba(0,255,179,0.2); }
+    .feature-icon.violet { background: rgba(124,77,255,0.1); border: 1px solid rgba(124,77,255,0.2); }
+
+    .feature-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 10px; }
+    .feature-desc  { font-size: 0.9rem; color: var(--text-secondary); line-height: 1.7; }
+
+    /* ── How it Works ── */
+    .how-section { padding: 100px 48px; max-width: 1280px; margin: 0 auto; }
+
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+      margin-top: 60px;
+      position: relative;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      top: 24px;
+      left: 12.5%;
+      right: 12.5%;
+      height: 1px;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-green));
+      opacity: 0.4;
+    }
+
+    .timeline-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 0 20px;
+      position: relative;
+    }
+
+    .tl-dot {
+      width: 48px; height: 48px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      border: 2px solid var(--border-glow);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem;
+      margin-bottom: 20px;
+      position: relative;
+      z-index: 1;
+      box-shadow: var(--glow-cyan);
+    }
+
+    .tl-title { font-family: var(--font-display); font-size: 1rem; font-weight: 700; margin-bottom: 8px; }
+    .tl-desc  { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6; }
+
+    /* ── CTA Section ── */
+    .cta-section {
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-subtle);
+      padding: 100px 48px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-orb {
+      width: 700px; height: 400px;
+      background: radial-gradient(ellipse, rgba(0,212,255,0.08) 0%, transparent 70%);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .cta-inner { position: relative; z-index: 2; max-width: 640px; margin: 0 auto; }
+    .cta-title { font-size: clamp(2rem, 4vw, 3rem); font-weight: 800; letter-spacing: -0.03em; margin-bottom: 16px; }
+    .cta-sub   { font-size: 1rem; color: var(--text-secondary); margin-bottom: 40px; }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .hero-inner  { grid-template-columns: 1fr; gap: 48px; }
+      .hero-visual { display: none; }
+      .features-grid { grid-template-columns: 1fr 1fr; }
+      .timeline { grid-template-columns: 1fr 1fr; }
+      .timeline::before { display: none; }
+      .timeline-step { margin-bottom: 40px; }
+    }
+
+    @media (max-width: 768px) {
+      .hero-inner { padding: 0 20px; }
+      .features-grid { grid-template-columns: 1fr; }
+      .timeline { grid-template-columns: 1fr; }
+      .features-section .section { padding: 80px 20px; }
+      .hero-stats { flex-wrap: wrap; gap: 24px; }
+      .cta-section { padding: 80px 20px; }
+      .how-section { padding: 80px 20px; }
+    }
+  </style>
+</head>
+<body data-page="home" class="grid-bg">
+
+  <!-- Navigation -->
+  <nav class="nav">
+    <div class="nav-logo">
+      <div class="logo-icon">⟡</div>
+      <span class="logo-text">TripSathi<span class="logo-dot">.</span></span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#how">How it Works</a></li>
+      <li><a href="index.html#start" class="nav-cta">Start Planning</a></li>
+    </ul>
+    <div class="hamburger">
+      <span></span><span></span><span></span>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <canvas id="particle-canvas"></canvas>
+    <div class="orb hero-orb-1"></div>
+    <div class="orb hero-orb-2"></div>
+
+    <div class="hero-inner">
+      <div class="hero-content">
+        <div class="hero-badge">
+          <div class="pulse-dot"></div>
+          Powered by Agentic AI · 2030
+        </div>
+
+        <h1 class="hero-title">
+          <span class="line-1">Your Autonomous</span>
+          <span class="gradient-text">Travel Companion</span>
+          <span class="line-2">for 2030.</span>
+        </h1>
+
+        <div class="hero-typewriter-wrap">
+          Your AI that <span id="hero-typewriter"></span>
+        </div>
+
+        <div class="hero-actions">
+          <a href="form.html" class="btn btn-primary btn-lg">
+            🚀 Start Planning
+          </a>
+          <a href="#how" class="btn btn-outline">
+            See how it works →
+          </a>
+        </div>
+
+        <div class="hero-stats">
+          <div class="stat-item">
+            <div class="stat-number" data-target="2400000" data-suffix="+">0</div>
+            <div class="stat-label">Trips Planned</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number" data-target="190" data-suffix="+">0</div>
+            <div class="stat-label">Destinations</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number" data-target="98" data-suffix="%">0</div>
+            <div class="stat-label">Satisfaction</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <!-- Floating Badges -->
+        <div class="hero-badge-float f1">
+          <span>⟡</span>
+          <span>AI Updated Itinerary</span>
+          <span class="badge badge-green">Live</span>
+        </div>
+        <div class="hero-badge-float f2">
+          <span>💰</span>
+          <span>Saved ₹2,400 on hotels</span>
+        </div>
+
+        <!-- Main Card -->
+        <div class="hero-card-main">
+          <div class="hc-header">
+            <div class="hc-dest">
+              <span class="hc-emoji">🏔️</span>
+              <div>
+                <div class="hc-dest-name">Manali, India</div>
+                <div class="hc-dest-sub">4 Days · Adventure · ₹18,000</div>
+              </div>
+            </div>
+            <div class="badge badge-cyan">AI Active</div>
+          </div>
+
+          <!-- Stylized Map -->
+          <div class="hc-map">
+            <svg viewBox="0 0 400 160" xmlns="http://www.w3.org/2000/svg">
+              <!-- Grid lines -->
+              <defs>
+                <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                  <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(0,212,255,0.15)" stroke-width="0.5"/>
+                </pattern>
+              </defs>
+              <rect width="400" height="160" fill="url(#grid)" />
+              <!-- Route path -->
+              <path d="M 60 120 Q 140 60 200 80 Q 260 100 320 50 L 360 40"
+                    fill="none" stroke="url(#routeGrad)" stroke-width="2" stroke-dasharray="5,4"
+                    stroke-linecap="round"/>
+              <defs>
+                <linearGradient id="routeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%"   stop-color="#00d4ff"/>
+                  <stop offset="100%" stop-color="#00ffb3"/>
+                </linearGradient>
+              </defs>
+              <!-- Location dots -->
+              <circle cx="60"  cy="120" r="5" fill="#00d4ff" filter="url(#glow)"/>
+              <circle cx="200" cy="80"  r="5" fill="#00ffb3" filter="url(#glow)"/>
+              <circle cx="360" cy="40"  r="5" fill="#7c4dff" filter="url(#glow)"/>
+              <defs>
+                <filter id="glow"><feGaussianBlur stdDeviation="3" result="blur"/>
+                  <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                </filter>
+              </defs>
+            </svg>
+            <div class="hc-map-pin" style="top:45%;left:48%;"></div>
+          </div>
+
+          <!-- Days -->
+          <div class="hc-days">
+            <div class="hc-day active">
+              <div class="hc-day-num">1</div>
+              <div class="hc-day-label">Arrive</div>
+            </div>
+            <div class="hc-day">
+              <div class="hc-day-num">2</div>
+              <div class="hc-day-label">Explore</div>
+            </div>
+            <div class="hc-day">
+              <div class="hc-day-num">3</div>
+              <div class="hc-day-label">Trek</div>
+            </div>
+            <div class="hc-day">
+              <div class="hc-day-num">4</div>
+              <div class="hc-day-label">Depart</div>
+            </div>
+          </div>
+
+          <!-- AI Bubble -->
+          <div class="hc-ai-bubble">
+            <div class="hc-ai-icon">⟡</div>
+            <div>Rain expected on Day 3 — I've rearranged your outdoor activities. <strong style="color:var(--accent-cyan)">View changes →</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- Features -->
+  <section class="features-section" id="features">
+    <div class="section">
+      <div class="section-eyebrow">Core Capabilities</div>
+      <h2 class="section-title">Not just a planner.<br>An <span class="gradient-text">intelligent agent.</span></h2>
+      <p class="section-sub">TripSathi doesn't just suggest — it decides, adapts, and optimizes your journey in real-time like a personal travel concierge.</p>
+
+      <div class="features-grid">
+        <div class="feature-card fade-up">
+          <div class="feature-icon cyan">🧠</div>
+          <div class="feature-title">Autonomous Planning</div>
+          <p class="feature-desc">Tell it your destination and budget. The AI handles everything — flights, hotels, activities, timing — building a complete itinerary without you lifting a finger.</p>
+        </div>
+        <div class="feature-card fade-up" style="transition-delay:0.1s">
+          <div class="feature-icon green">⚡</div>
+          <div class="feature-title">Real-Time Adaptation</div>
+          <p class="feature-desc">Weather changed? Local event added? Strike on transit? TripSathi detects disruptions and automatically restructures your plan before you even notice.</p>
+        </div>
+        <div class="feature-card fade-up" style="transition-delay:0.2s">
+          <div class="feature-icon violet">💬</div>
+          <div class="feature-title">Conversational AI</div>
+          <p class="feature-desc">Chat naturally with your AI companion. Ask follow-up questions, request changes, or let it proactively suggest improvements based on your preferences.</p>
+        </div>
+        <div class="feature-card fade-up" style="transition-delay:0.3s">
+          <div class="feature-icon cyan">💰</div>
+          <div class="feature-title">Smart Budget Optimizer</div>
+          <p class="feature-desc">Set your budget once. The AI tracks spending, finds deals in real-time, and redistributes funds across categories to maximize your experience.</p>
+        </div>
+        <div class="feature-card fade-up" style="transition-delay:0.4s">
+          <div class="feature-icon green">🗺️</div>
+          <div class="feature-title">Contextual Intelligence</div>
+          <p class="feature-desc">Understands local culture, peak hours, hidden gems, and seasonal patterns. Schedules visits at the perfect time for the best experience.</p>
+        </div>
+        <div class="feature-card fade-up" style="transition-delay:0.5s">
+          <div class="feature-icon violet">✏️</div>
+          <div class="feature-title">Full User Control</div>
+          <p class="feature-desc">Edit any part of your plan manually. Accept or reject AI suggestions. You're always in charge — the AI is your co-pilot, not the pilot.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it Works -->
+  <section id="how">
+    <div class="how-section">
+      <div class="section-eyebrow">The Process</div>
+      <h2 class="section-title">From idea to<br><span class="gradient-text">perfect itinerary</span> in minutes.</h2>
+
+      <div class="timeline">
+        <div class="timeline-step fade-up">
+          <div class="tl-dot">📍</div>
+          <div class="tl-title">Tell us your dream</div>
+          <p class="tl-desc">Enter destination, dates, budget, and travel style. Takes under 60 seconds.</p>
+        </div>
+        <div class="timeline-step fade-up" style="transition-delay:0.15s">
+          <div class="tl-dot">🤖</div>
+          <div class="tl-title">AI asks follow-ups</div>
+          <p class="tl-desc">Your agentic companion learns your preferences through smart questions.</p>
+        </div>
+        <div class="timeline-step fade-up" style="transition-delay:0.3s">
+          <div class="tl-dot">⟡</div>
+          <div class="tl-title">Plan is generated</div>
+          <p class="tl-desc">A full day-wise itinerary with bookings, timing, and budget breakdown.</p>
+        </div>
+        <div class="timeline-step fade-up" style="transition-delay:0.45s">
+          <div class="tl-dot">✈️</div>
+          <div class="tl-title">Travel with AI support</div>
+          <p class="tl-desc">Real-time updates, suggestions, and adaptations throughout your journey.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- CTA -->
+  <section class="cta-section" id="start">
+    <div class="orb cta-orb"></div>
+    <div class="cta-inner">
+      <div class="section-eyebrow" style="justify-content:center">Get Started Today</div>
+      <h2 class="cta-title">Your next adventure<br><span class="gradient-text">starts with one click.</span></h2>
+      <p class="cta-sub">Join over 2.4 million travelers who plan smarter with TripSathi's agentic AI.</p>
+      <div style="display:flex; gap:16px; justify-content:center; flex-wrap:wrap;">
+        <a href="form.html" class="btn btn-primary btn-lg">🚀 Start Planning Free</a>
+        <a href="#features" class="btn btn-outline">Explore Features</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="nav-logo" style="margin-bottom:0">
+          <div class="logo-icon">⟡</div>
+          <span class="logo-text">TripSathi<span class="logo-dot">.</span></span>
+        </div>
+        <p>Your autonomous AI travel companion for 2030. Plan smarter, travel better.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Product</h4>
+        <ul>
+          <li><a href="form.html">Plan a Trip</a></li>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#how">How it Works</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#">About</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Careers</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <ul>
+          <li><a href="#">Help Center</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2030 TripSathi AI. All rights reserved.</span>
+      <span>Made with ⟡ for smarter travel</span>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
